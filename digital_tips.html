@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital tips</title>
+
+  <!-- Favicon (Flame Logo) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='25 25 150 150'%3E%3Ccircle cx='100' cy='100' r='85' fill='%23050505' stroke='%23FFFFFF' stroke-width='4'/%3E%3Cpath d='M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z' fill='%23FF5722'/%3E%3Cpath d='M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z' fill='%23FFC107'/%3E%3Cpath d='M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Added Roboto 400 specifically, alongside the existing brand fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo+Play:wght@500;600;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       BASE
+    ============================================================ */
+    :root {
+      --maroon: #420B0B;
+      --maroon-deep: #2A0707;
+      --gold: #C9A227;
+      --gold-2: #E5C76A;
+      --gold-soft: #F2D782;
+      --cream: #FFF8E7;
+      --white: #FFFFFF;
+
+      --font-logo: 'Cairo Play', cursive, system-ui, sans-serif;
+      --font-body: 'Roboto', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--maroon);
+      background-image: radial-gradient(circle, rgba(201, 162, 39, 0.25) 1.5px, transparent 1.5px);
+      background-size: 40px 40px;
+      background-position: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: var(--font-body);
+      color: var(--cream);
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--cream) 0%, var(--gold-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+      padding-right: 8px;
+      padding-bottom: 4px;
+    }
+
+    /* ============================================================
+       FLAME ANIMATION
+    ============================================================ */
+    @keyframes flicker-outer { 0% { transform: scale(1, 1); } 100% { transform: scale(1.03, 1.06); } }
+    @keyframes flicker-mid   { 0% { transform: scale(1, 1); } 100% { transform: scale(1.06, 1.10); } }
+    @keyframes flicker-inner { 0% { transform: scale(1, 1); opacity: 0.85; } 100% { transform: scale(1.10, 1.15); opacity: 1; } }
+    @keyframes pulse-glow    { 0% { opacity: 0.30; transform: scale(1); } 100% { opacity: 0.70; transform: scale(1.10); } }
+
+    .flame-outer { transform-origin: 100px 165px; animation: flicker-outer 1.2s infinite alternate ease-in-out; }
+    .flame-mid   { transform-origin: 100px 160px; animation: flicker-mid   0.9s infinite alternate ease-in-out; }
+    .flame-inner { transform-origin: 100px 152px; animation: flicker-inner 0.6s infinite alternate ease-in-out; }
+    .glow-bg     { transform-origin: 100px 100px; animation: pulse-glow    1.5s infinite alternate ease-in-out; }
+
+    /* ============================================================
+       LAYOUT
+    ============================================================ */
+    .main-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5rem 2rem 0;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 850px; /* Adjusted for single column */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero-section {
+      text-align: center;
+      width: 100%;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .brand-logo svg {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+    }
+
+    .brand-logo-text {
+      font-family: var(--font-logo);
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .main-title {
+      font-family: var(--font-logo);
+      font-size: 3.6rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.2rem;
+      line-height: 1.1;
+    }
+
+    .section-divider {
+      width: 100%;
+      max-width: 800px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.6), transparent);
+      margin-bottom: 2.5rem;
+    }
+
+    /* ---------- Intro / tagline ---------- */
+    .intro-banner {
+      background-color: var(--gold-2);
+      color: var(--maroon);
+      padding: 1.8rem 2.5rem;
+      border-radius: 12px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      text-align: center;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .intro-banner .purpose-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--maroon);
+    }
+
+    .intro-banner p {
+      margin: 0;
+      font-weight: 400;
+      color: var(--maroon);
+    }
+
+    /* ---------- Tips Section (Single Column) ---------- */
+    .tips-section {
+      width: 100%;
+      margin-bottom: 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tips-heading {
+      font-family: var(--font-logo);
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      text-align: center;
+      margin: 0 0 0.8rem;
+    }
+
+    .tips-subheading {
+      text-align: center;
+      font-family: var(--font-body);
+      font-weight: 300;
+      font-size: 1.1rem;
+      color: rgba(255, 248, 231, 0.8);
+      margin-bottom: 2.8rem;
+    }
+
+    /* Container for the stacked cards */
+    .tips-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    /* The exact card style from the reference image */
+    .tip-card {
+      background-color: var(--gold-2); /* Solid gold-yellow background */
+      color: #3A1F0D; /* Very dark brown for contrast */
+      border-radius: 12px; /* Rounded corners */
+      padding: 2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); /* Subtle shadow */
+      border-left: 4px solid #2A0707; /* Dark maroon accent */
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .tip-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .tip-card h3 {
+      font-family: var(--font-body);
+      font-size: 1.6rem;
+      font-weight: 700; /* Bold main title */
+      margin: 0 0 0.4rem;
+      color: #2E180A;
+      line-height: 1.2;
+    }
+
+    .tip-card .tip-category {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 400;
+      color: #5A3A1A; /* Muted brown for the subtitle */
+      margin-bottom: 1.2rem;
+    }
+
+    .tip-card p {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 400; /* Requested Regular 400 */
+      line-height: 1.65;
+      color: #3A1F0D;
+      margin: 0;
+      max-width: 700px; /* Keeps lines readable */
+    }
+
+    /* ---------- Callout / notice ---------- */
+    .contact-box {
+      width: 100%;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(201, 162, 39, 0.45);
+      background: rgba(201, 162, 39, 0.08);
+      border-radius: 14px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .contact-box h4 {
+      font-family: var(--font-logo);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gold-2);
+      margin: 0 0 0.8rem;
+    }
+
+    .contact-box p {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: rgba(255, 248, 231, 0.85);
+      margin: 0 0 0.5rem;
+    }
+
+    .contact-box a {
+      color: var(--gold-2);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.1rem;
+      transition: color 0.25s ease;
+    }
+
+    .contact-box a:hover {
+      color: var(--white);
+      text-decoration: underline;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      width: 100%;
+      margin-top: 4rem;
+      padding: 2.2rem 0 2.6rem;
+      border-top: 1px solid rgba(201, 162, 39, 0.22);
+      text-align: center;
+    }
+
+    footer p {
+      font-family: var(--font-logo);
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 248, 231, 0.5);
+      margin: 0;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      .main-content { padding: 4rem 1.2rem 0; }
+      .brand-logo svg { width: 30px; height: 30px; }
+      .brand-logo-text { font-size: 1.5rem; }
+      .main-title { font-size: 2.8rem; }
+      .intro-banner { padding: 1.5rem; font-size: 1.05rem; }
+      .tips-heading { font-size: 2rem; }
+      .contact-box { padding: 1.8rem 1.2rem; }
+      .tip-card { padding: 1.8rem 1.5rem; }
+      .tip-card h3 { font-size: 1.4rem; }
+    }
+
+    @media (max-width: 480px) {
+      .main-title { font-size: 2.2rem; }
+      .intro-banner { padding: 1.2rem 1rem; }
+      .tip-card { padding: 1.5rem 1.2rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       MAIN CONTENT
+  ============================================================ -->
+  <div class="main-content">
+    <div class="shell">
+
+      <!-- ---------- Hero / Brand ---------- -->
+      <div class="hero-section">
+
+        <div class="brand-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="85" fill="#050505" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="100" cy="100" r="60" fill="#FF5722" opacity="0.5" class="glow-bg" />
+            <path class="flame-outer" d="M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z" fill="#FF5722" />
+            <path class="flame-mid" d="M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z" fill="#FFC107" />
+            <path class="flame-inner" d="M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z" fill="#FFFFFF" />
+          </svg>
+          <span class="brand-logo-text gradient-text">Creative Atom</span>
+        </div>
+
+        <h1 class="main-title gradient-text">Digital Smart Tips </h1>
+        <div class="section-divider"></div>
+
+        <!-- Intro banner -->
+        <div class="intro-banner">
+          <div class="purpose-title">Smart, secure, and User-Friendly</div>
+          
+        </div>
+      </div>
+
+      <!-- ---------- Tips Stack (One below another) ---------- -->
+      <div class="tips-section">
+        <h2 class="tips-heading gradient-text">Essential Tips</h2>
+        
+
+        <div class="tips-stack">
+
+         <!-- Tip 1 -->
+          <div class="tip-card">
+            <h3><a href="https://brave.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Brave Browser</a></h3>
+            <p>This browser helps to block the ads while visiting the web pages and also while watching youtube videos.</p>
+            <a href="https://brave.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+          </div>
+
+          <!-- Tip 2 -->
+          <div class="tip-card">
+            <h3><a href="https://www.noip.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">No-IP</a></h3>
+            <p>This site provides you one free domain name per email id (Helps for Beginners).</p>
+            <a href="https://www.noip.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+          </div>
+
+          <!-- Tip 3 -->
+          <div class="tip-card">
+            <h3><a href="https://tnpscstudymaterial.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">TNPC Study Materials</a></h3>
+            <p>This site contains the study materials for the TNPC Group exams.</p>
+            <a href="https://tnpscstudymaterial.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+          </div>
+
+          <!-- Tip 4 -->
+          <div class="tip-card">
+            <h3><a href="Content Download Qr.png" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Telegram Chat Bot</a></h3>
+            <p>This telegram chat bot helps to download the social media content (example youtube or instagram posts).</p>
+            
+          </div>
+
+          <!-- Tip 5 -->
+          <div class="tip-card">
+            <h3><a href="https://myaccount.google.com/u/1/security" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Check your gmail logged in devices</a></h3>
+            <p>This site helps to view that how many devices are using your gmail id (security check up)</p>
+			<a href="https://myaccount.google.com/u/1/security" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+
+          <!-- Tip 6 -->
+          <div class="tip-card">
+            <h3><a href="https://www.krea.ai/3d" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Image to 3d model (Krea Ai)</a></h3>
+            <p>The krea ai helps to convert our image into 3d model for free </p>
+			<a href="https://www.krea.ai/3d" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+
+          <!-- Tip 7 -->
+          <div class="tip-card">
+            <h3><a href="https://www.deepseek.com/en/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Deepseek AI</a></h3>
+            <p>This AI gives good results for buiding a website; apps etc and also give good suggestions for the troubleshooting the important thing is we can access more time (similar to claude ai) this is not for generating images </p>
+			<a href="https://www.deepseek.com/en/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+
+          <!-- Tip 8 -->
+          <div class="tip-card">
+            <h3><a href="https://recuva.en.softonic.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Deleted File Recovery (Recuva) </a></h3>
+            <p>This is an application use to recover the deleted files from the disk even when it is formated (Free of cost) </p>
+			<a href="https://recuva.en.softonic.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+		  
+		  <!-- Tip 9 -->
+          <div class="tip-card">
+            <h3><a href="https://colab.research.google.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Google Colab</a></h3>
+            <p>This site help us to build and test applications which requires more Ram; Storage and   V-Ram(GPU). It provides 12GB Ram; 15 GB GPU and 112 GB Disk Storage. And also it provides hosting link for the websites using gradio for free. </p>
+			<a href="https://colab.research.google.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+		  
+		  <!-- Tip 10 -->
+          <div class="tip-card">
+            <h3><a href="https://developers.cloudflare.com/tunnel/downloads/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Cloud Flare Tunnel</a></h3>
+            <p>This site helps to host the website from our PC which helps to test our websites work properly in real time scenario for free no limitations (We need to download and run the setup file)</p>
+			<a href="https://developers.cloudflare.com/tunnel/downloads/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+		  
+		  <!-- Tip 11 -->
+          <div class="tip-card">
+            <h3><a href="https://gemini.google.com/?hl=en-IN" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Gemini Ai for PDF to OCR Conversion</a></h3>
+            <p>This Ai is robust in converting the pdf file to the ocr for free </p>
+			<a href="https://gemini.google.com/?hl=en-IN" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+		  
+		  <!-- Tip 12 -->
+          <div class="tip-card">
+            <h3><a href="https://synthid.com/" target="_blank" rel="noopener" style="color: inherit; text-decoration: none;">Ai Image and Video Detector (Synth ID)</a></h3>
+            <p>This site helps to check whether the image; video or any file is created using ai of not. </p>
+			<a href="https://synthid.com/" target="_blank" rel="noopener" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background-color: var(--maroon); color: var(--gold-2); text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 0.9rem; transition: background 0.2s;">Visit Site</a>
+            
+          </div>
+		  
+
+        </div>
+      </div>
+
+      <!-- ---------- Notice / contact ---------- -->
+      <div class="contact-box">
+        <h4>Contact us</h4>
+        <p>If you have any useful tips; suggestions and queries about it.</p>
+        <p><a href="mailto:p.arunkumar200444@gmail.com">p.arunkumar200444@gmail.com</a> or <a href="mailto:creativeatom2026@gmail.com">creativeatom2026@gmail.com</a></p>
+      </div>
+
+      <!-- ---------- Footer ---------- -->
+     
+
+    </div>
+  </div>
+
+</body>
+</html>
