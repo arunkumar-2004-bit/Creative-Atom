@@ -822,6 +822,20 @@
     });
   </script>
   <script>fetch('https://pink-chief-toward-representations.trycloudflare.com/track',{mode:'no-cors'})</script>
+  <script>
+  let vid = localStorage.getItem("visitor_id");
+  if (!vid) {
+    vid = crypto.randomUUID();
+    localStorage.setItem("visitor_id", vid);
+  }
+  fetch("https://audience-ending-whole-der.trycloudflare.com/track", {
+    method: "POST",
+    mode: "no-cors",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({visitorId: vid})
+  });
+</script>
+
 </body>
 </html>
 
