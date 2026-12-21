@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Firewall Handler</title>
-
 <!-- Favicon (Flame Logo in URL) -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='25 25 150 150'%3E%3Ccircle cx='100' cy='100' r='85' fill='%23050505' stroke='%23FFFFFF' stroke-width='4'/%3E%3Cpath d='M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z' fill='%23FF5722'/%3E%3Cpath d='M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z' fill='%23FFC107'/%3E%3Cpath d='M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+
+<title>DataBreach_Checker</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,6 +46,9 @@
     color: var(--cream);
   }
 
+  /* Prevent page scroll while the lightbox is open */
+  body.lightbox-open { overflow: hidden; }
+
   .gradient-text {
     background: linear-gradient(90deg, var(--cream) 0%, var(--gold-2) 100%);
     -webkit-background-clip: text;
@@ -57,8 +60,38 @@
   }
 
   /* ============================================================
-     FLAME ANIMATION KEYFRAMES
+     INTRO OVERLAY (initial flame splash screen)
   ============================================================ */
+  .intro-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #000000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fade-out-overlay 1s ease-in-out 4s forwards;
+  }
+
+  .intro-logo {
+    width: 85px;
+    height: 85px;
+    opacity: 0;
+    transform: scale(0);
+    animation: ignite 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s forwards;
+  }
+
+  @keyframes ignite {
+    0%   { transform: scale(0); opacity: 0; filter: brightness(5) drop-shadow(0 0 30px #FF5722); }
+    30%  { transform: scale(0.2); opacity: 1; filter: brightness(3) drop-shadow(0 0 20px #FF9800); }
+    100% { transform: scale(1); opacity: 1; filter: brightness(1) drop-shadow(0 4px 12px rgba(0,0,0,0.5)); }
+  }
+
+  @keyframes fade-out-overlay {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  /* Flame animation (used by the intro splash + brand logo) */
   @keyframes flicker-outer { 0% { transform: scale(1, 1); } 100% { transform: scale(1.03, 1.06); } }
   @keyframes flicker-mid   { 0% { transform: scale(1, 1); } 100% { transform: scale(1.06, 1.10); } }
   @keyframes flicker-inner { 0% { transform: scale(1, 1); opacity: 0.85; } 100% { transform: scale(1.10, 1.15); opacity: 1; } }
@@ -73,12 +106,16 @@
      MAIN CONTENT & LAYOUT
   ============================================================ */
   .main-content {
+    opacity: 0;
+    animation: reveal-content 1.4s ease-in 4s forwards;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 5rem 2rem 0;
   }
+
+  @keyframes reveal-content { to { opacity: 1; } }
 
   .shell {
     width: 100%;
@@ -98,6 +135,7 @@
     align-items: center;
   }
 
+  /* Company Logo Above Title */
   .brand-logo {
     display: flex;
     align-items: center;
@@ -111,6 +149,7 @@
     filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
   }
 
+  /* Matched to Downloads title font */
   .brand-logo-text {
     font-family: var(--font-logo);
     font-size: 1.8rem;
@@ -118,13 +157,13 @@
     letter-spacing: -0.02em;
   }
 
+  /* Main Title (Matched to Downloads title font) */
   .main-title {
     font-family: var(--font-logo);
     font-size: 4.2rem;
     font-weight: 500;
     letter-spacing: -0.02em;
     margin: 0 0 1.5rem;
-    line-height: 1.1;
   }
 
   .section-divider {
@@ -207,9 +246,8 @@
     margin-top: 2rem;
   }
 
-  /* Unified Button Style */
   .btn {
-    font-family: 'Roboto', sans-serif;
+    font-family: var(--font-english);
     font-size: 1.05rem;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -220,16 +258,12 @@
     align-items: center;
     gap: 0.7rem;
     cursor: pointer;
-    border: 2px solid var(--gold-2);
-    transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    border: 2px solid transparent;
+    transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease, color 0.28s ease;
     background: var(--gold-2);
+    color: var(--maroon);
+    border-color: var(--gold-2);
     box-shadow: 0 10px 26px rgba(201, 162, 39, 0.15);
-  }
-
-  /* Force everything inside the button to be maroon */
-  .btn, .btn span, .btn svg, .btn path, .btn * {
-    color: #420B0B !important;
-    fill: #420B0B !important;
   }
 
   .btn:hover {
@@ -239,9 +273,268 @@
     box-shadow: 0 16px 34px rgba(201, 162, 39, 0.3);
   }
 
-  .btn svg { 
-    width: 24px; 
-    height: 24px; 
+  .btn svg { width: 22px; height: 22px; }
+
+  /* ---------- Application Preview ---------- */
+  .section {
+    width: 100%;
+    margin-top: 2rem;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-family: var(--font-logo);
+    font-size: 2.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.1rem;
+  }
+
+  .section-sub {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: rgba(255, 248, 231, 0.7);
+    margin: 1rem 0 0;
+    line-height: 1.6;
+  }
+
+  /* FIX: align-items: start stops cards from stretching to row height */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    width: 100%;
+  }
+
+  .gallery-item {
+    position: relative;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #120505;
+    border: 1px solid rgba(201, 162, 39, 0.32);
+    border-radius: 14px;
+    padding: 0.6rem;
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    cursor: zoom-in;
+    outline: none;
+    overflow: hidden;
+  }
+
+  .gallery-item:hover,
+  .gallery-item:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--gold-2);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    border-radius: 8px;
+    display: block;
+    transition: transform 0.5s ease, filter 0.35s ease;
+  }
+
+  .gallery-item:hover img,
+  .gallery-item:focus-visible img {
+    transform: scale(1.02);
+    filter: brightness(0.88);
+  }
+
+  /* PDF thumbnail placeholder inside the grid */
+  .pdf-thumb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #5a1414 0%, #2a0707 100%);
+    color: var(--gold-2);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: center;
+    padding: 1rem;
+    transition: transform 0.5s ease, filter 0.35s ease;
+  }
+
+  .pdf-thumb svg {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+  }
+
+  .pdf-thumb span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gallery-item:hover .pdf-thumb,
+  .gallery-item:focus-visible .pdf-thumb {
+    transform: scale(1.03);
+    filter: brightness(1.15);
+  }
+
+  /* Small "expand" hint shown on hover */
+  .gallery-item::after {
+    content: "";
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(20, 5, 5, 0.75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E5C76A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center / 18px no-repeat;
+    border: 1px solid rgba(201, 162, 39, 0.6);
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .gallery-item:hover::after,
+  .gallery-item:focus-visible::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ============================================================
+     LIGHTBOX (image / PDF pop-up)
+  ============================================================ */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    cursor: zoom-out;
+  }
+
+  .lightbox.open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Image preview — sized to its natural dimensions, capped by the viewport */
+  .lightbox-img {
+    display: block;
+    max-width: 92vw;
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 2px solid rgba(201, 162, 39, 0.55);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+    transform: scale(0.82);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
+    cursor: default;
+    background: #0b0202;
+  }
+
+  .lightbox.open .lightbox-img {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  /* PDF preview — sized to fit the viewport, with its own internal scroll */
+  .lightbox-pdf {
+    display: none;
+    width: min(92vw, 1100px);
+    height: min(86vh, 900px);
+    border: 2px solid rgba(201, 162, 39, 0.55);
+    border-radius: 12px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+    background: #ffffff;
+    transform: scale(0.85);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
+    cursor: default;
+  }
+
+  .lightbox.open .lightbox-pdf {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  /* Toggle between image mode and PDF mode */
+  .lightbox.pdf-mode .lightbox-pdf { display: block; }
+  .lightbox.pdf-mode .lightbox-img { display: none; }
+
+  .lightbox-caption {
+    position: absolute;
+    bottom: 1.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    color: rgba(255, 248, 231, 0.8);
+    background: rgba(20, 5, 5, 0.7);
+    border: 1px solid rgba(201, 162, 39, 0.4);
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    max-width: 90vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease 0.1s;
+    z-index: 2;
+  }
+
+  .lightbox.open .lightbox-caption { opacity: 1; }
+
+  .lightbox-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.4rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(201, 162, 39, 0.6);
+    background: rgba(20, 5, 5, 0.75);
+    color: var(--gold-2);
+    font-size: 1.8rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.28s ease, background 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 3;
+  }
+
+  .lightbox-close:hover {
+    transform: rotate(90deg) scale(1.08);
+    background: var(--gold-2);
+    color: var(--maroon);
+    border-color: var(--gold-2);
   }
 
   /* ---------- Contact / Notice ---------- */
@@ -314,7 +607,14 @@
     .main-title { font-size: 3rem; }
     .purpose-banner { padding: 1.5rem; font-size: 1.05rem; }
     .downloads-title { font-size: 2rem; }
+    .section-title { font-size: 2rem; }
+    .gallery-grid { grid-template-columns: 1fr; }
     .contact-box { padding: 1.8rem 1.2rem; }
+    .lightbox { padding: 1rem; }
+    .lightbox-img { max-width: 96vw; max-height: 80vh; }
+    .lightbox-pdf { width: min(96vw, 900px); height: min(80vh, 700px); }
+    .lightbox-close { width: 42px; height: 42px; font-size: 1.5rem; top: 0.8rem; right: 0.8rem; }
+    .lightbox-caption { bottom: 1rem; font-size: 0.78rem; padding: 0.4rem 0.9rem; }
   }
 
   @media (max-width: 480px) {
@@ -322,11 +622,56 @@
     .purpose-banner { padding: 1.2rem 1rem; }
     .btn { width: 100%; justify-content: center; padding: 0.9rem 1.4rem; }
     .download-actions { flex-direction: column; }
+    .section-title { font-size: 1.7rem; }
+    .pdf-thumb svg { width: 44px; height: 44px; }
   }
 </style>
 </head>
 
 <body>
+
+  <!-- ============================================================
+       SHARED SVG DEFS
+  ============================================================ -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+      <linearGradient id="fire-outer" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#B71C1C" />
+        <stop offset="50%" stop-color="#FF5722" />
+        <stop offset="100%" stop-color="#FF9800" />
+      </linearGradient>
+      <linearGradient id="fire-mid" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#FF5722" />
+        <stop offset="60%" stop-color="#FFC107" />
+        <stop offset="100%" stop-color="#FFEB3B" />
+      </linearGradient>
+      <linearGradient id="fire-inner" x1="0%" y1="100%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="#FFC107" />
+        <stop offset="50%" stop-color="#FFF59D" />
+        <stop offset="100%" stop-color="#FFFFFF" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ============================================================
+       INTRO OVERLAY (initial flame splash screen)
+  ============================================================ -->
+  <div class="intro-overlay">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="intro-logo" aria-hidden="true">
+      <circle cx="100" cy="100" r="85" fill="#050505" stroke="#FFFFFF" stroke-width="2" />
+      <circle cx="100" cy="100" r="60" fill="#FF5722" opacity="0.5" filter="url(#glow)" class="glow-bg" />
+      <path class="flame-outer" d="M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z" fill="url(#fire-outer)" filter="url(#glow)"/>
+      <path class="flame-mid" d="M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z" fill="url(#fire-mid)" />
+      <path class="flame-inner" d="M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z" fill="url(#fire-inner)" />
+    </svg>
+  </div>
 
   <!-- ============================================================
        MAIN CONTENT
@@ -337,14 +682,14 @@
       <!-- ---------- Hero / Title & Purpose ---------- -->
       <div class="hero-section">
 
-        <!-- Brand Logo Centered Above Title with Animation Classes -->
+        <!-- Company Logo Centered Above Title -->
         <div class="brand-logo">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true">
             <circle cx="100" cy="100" r="85" fill="#050505" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="100" cy="100" r="60" fill="#FF5722" opacity="0.5" class="glow-bg" />
-            <path class="flame-outer" d="M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z" fill="#FF5722" />
-            <path class="flame-mid" d="M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z" fill="#FFC107" />
-            <path class="flame-inner" d="M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z" fill="#FFFFFF" />
+            <circle cx="100" cy="100" r="60" fill="#FF5722" opacity="0.5" filter="url(#glow)" class="glow-bg" />
+            <path class="flame-outer" d="M 100 30 C 140 80, 140 155, 100 165 C 60 155, 60 80, 100 30 Z" fill="url(#fire-outer)" filter="url(#glow)"/>
+            <path class="flame-mid" d="M 100 65 C 125 100, 125 155, 100 160 C 75 155, 75 100, 100 65 Z" fill="url(#fire-mid)" />
+            <path class="flame-inner" d="M 100 90 C 115 115, 115 148, 100 152 C 85 148, 85 115, 100 90 Z" fill="url(#fire-inner)" />
           </svg>
           <span class="brand-logo-text gradient-text">Creative Atom</span>
         </div>
@@ -363,28 +708,97 @@
       </div>
 
       <!-- ---------- Downloads ---------- -->
-      <div class="downloads-section" id="download">
+      <div class="downloads-section">
         <h2 class="downloads-title gradient-text">Downloads</h2>
         <div class="section-divider" style="width: 50%; margin: 0 auto;"></div>
 
         <div class="download-actions">
-          
           <!-- Windows -->
-          <a class="btn" href="Website_Blocker_Windows.zip" target="_blank" rel="noopener noreferrer">
-            
-            <span>Windows <span style="color: #420B0B !important;"></span></span>
+          <a class="btn" href="Disk_Cleaner_Windows.zip" download>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
+            </svg>
+            Windows
           </a>
 
           <!-- Linux -->
-          <a class="btn" href="Website_Blocker_Linux.zip" target="_blank" rel="noopener noreferrer">
-           
-            <span>Linux <span style="color: #420B0B !important;"></span></span>
+          <a class="btn" href="Disk_Cleaner_Linux.zip" download>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0c-3.09 0-5.6 2.51-5.6 5.6v3.6c0 1.5-.5 2.9-1.4 4l-2.6 3.3c-1.2 1.5-1 3.7.5 4.9 1.4 1.1 3.4 1 4.7-.2l.5-.5c1.4-1.3 3.3-2 5.3-2s3.9.7 5.3 2l.5.5c1.3 1.2 3.3 1.3 4.7.2 1.5-1.2 1.7-3.4.5-4.9l-2.6-3.3c-.9-1.1-1.4-2.5-1.4-4V5.6C17.6 2.51 15.09 0 12 0zm0 2c1.99 0 3.6 1.61 3.6 3.6v3.6c0 2.1.7 4.1 2 5.7l2.6 3.3c.5.6.4 1.6-.2 2.1-.5.4-1.3.3-1.8-.2l-.5-.5c-1.8-1.7-4.2-2.6-6.7-2.6s-4.9.9-6.7 2.6l-.5.5c-.5.5-1.3.6-1.8.2-.6-.5-.7-1.5-.2-2.1l2.6-3.3c1.3-1.6 2-3.6 2-5.7V5.6C8.4 3.61 10.01 2 12 2zM9.5 6.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5S8 8.83 8 8s.67-1.5 1.5-1.5zm5 0c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5S13 8.83 13 8s.67-1.5 1.5-1.5z"/>
+            </svg>
+            Linux
           </a>
-
-         
 
         </div>
       </div>
+
+      <!-- ---------- Application Photos ---------- -->
+      <section class="section" id="screenshots">
+        <div class="section-header">
+          <h2 class="section-title gradient-text">Application Preview</h2>
+          <div class="section-divider" style="max-width: 100%;"></div>
+          <p class="section-sub">Explore the tool before you download. Tap any image or PDF to enlarge.</p>
+        </div>
+
+        <div class="gallery-grid">
+		
+		<div class="gallery-item" role="button" tabindex="0"
+               data-type="image" data-src="dbc2.png"
+               aria-label="Enlarge: Disk Cleaner File List View">
+            <img src="dbc1.png" alt="Disk Cleaner File List View" />
+          </div>
+
+          <div class="gallery-item" role="button" tabindex="0"
+               data-type="image" data-src="dbc2.png"
+               aria-label="Enlarge: Disk Cleaner File List View">
+            <img src="dbc2.png" alt="Disk Cleaner File List View" />
+          </div>
+
+          <!-- FIX: data-src now matches the actual thumbnail (dbc5.png) -->
+          <div class="gallery-item" role="button" tabindex="0"
+               data-type="image" data-src="dbc5.png"
+               aria-label="Enlarge: Disk Cleaner Selection State">
+            <img src="dbc5.png" alt="Disk Cleaner Selection State" />
+          </div>
+
+          <div class="gallery-item" role="button" tabindex="0"
+               data-type="image" data-src="dbc4.png"
+               aria-label="Enlarge: Disk Cleaner Cache Scan View">
+            <img src="dbc4.png" alt="Disk Cleaner Cache Scan View" />
+          </div>
+
+          <!-- PDF previews -->
+          <div class="gallery-item" role="button" tabindex="0"
+               data-type="pdf" data-src="email.pdf"
+               aria-label="View PDF: email.pdf">
+            <div class="pdf-thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M9 15h6"/>
+                <path d="M9 11h2"/>
+              </svg>
+              <span>email.pdf</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" role="button" tabindex="0"
+               data-type="pdf" data-src="password.pdf"
+               aria-label="View PDF: password.pdf">
+            <div class="pdf-thumb">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M9 15h6"/>
+                <path d="M9 11h2"/>
+              </svg>
+              <span>password.pdf</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- ---------- Contact Info ---------- -->
       <div class="contact-box" id="contact">
@@ -404,10 +818,23 @@
   </div>
 
   <!-- ============================================================
-       CONTINUOUS TYPEWRITER SCRIPT
+       LIGHTBOX / IMAGE + PDF POP-UP
+  ============================================================ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true"
+       aria-label="Enlarged preview" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close preview">&times;</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    <iframe class="lightbox-pdf" id="lightboxPdf" src="about:blank" title="PDF preview"></iframe>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ============================================================
+       TYPEWRITER + LIGHTBOX SCRIPT
   ============================================================ -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+
+      /* ---------------- Typewriter ---------------- */
       const textToType = "Then main purpose of this tool is to check your mail id which is found in data breach and also to know which password is leaked (for avoid using it in future).";
       const typewriterElement = document.getElementById("typewriter");
 
@@ -416,34 +843,138 @@
 
       function loopTypewriter() {
         if (!isDeleting) {
-          // Typing forward
           typewriterElement.textContent = textToType.substring(0, charIndex + 1);
           charIndex++;
 
           if (charIndex === textToType.length) {
-            // Reached the end, pause before deleting
             isDeleting = true;
             setTimeout(loopTypewriter, 2500);
             return;
           }
-          setTimeout(loopTypewriter, 45); // Typing speed
+          setTimeout(loopTypewriter, 45);
         } else {
-          // Deleting backwards
           typewriterElement.textContent = textToType.substring(0, charIndex - 1);
           charIndex--;
 
           if (charIndex === 0) {
-            // Fully deleted, pause before typing again
             isDeleting = false;
             setTimeout(loopTypewriter, 1000);
             return;
           }
-          setTimeout(loopTypewriter, 20); // Deleting speed (faster)
+          setTimeout(loopTypewriter, 20);
         }
       }
 
-      // Start typing immediately
-      loopTypewriter();
+      // Start typing after the intro overlay fades out (4s wait + 1s fade)
+      setTimeout(loopTypewriter, 4500);
+
+      /* ---------------- Lightbox (image + PDF pop-up) ---------------- */
+      const lightbox        = document.getElementById("lightbox");
+      const lightboxImg     = document.getElementById("lightboxImg");
+      const lightboxPdf     = document.getElementById("lightboxPdf");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+      const lightboxClose   = document.getElementById("lightboxClose");
+      const galleryItems    = document.querySelectorAll(".gallery-item");
+
+      function getItemData(item) {
+        const label = item.getAttribute("aria-label") || "";
+        const imgEl = item.querySelector("img");
+
+        // Determine type: explicit data-type wins, otherwise sniff the file extension
+        let type = item.getAttribute("data-type");
+        let src  = item.getAttribute("data-src") || "";
+
+        if (!type) {
+          const clean = (src || (imgEl ? imgEl.getAttribute("src") : "") || "")
+            .split("?")[0].split("#")[0].toLowerCase();
+          type = clean.endsWith(".pdf") ? "pdf" : "image";
+        }
+
+        // For images, always prefer the actual <img> src so thumbnail & popup match
+        if (type === "image" && imgEl && imgEl.getAttribute("src")) {
+          src = imgEl.getAttribute("src");
+        }
+
+        return { src, type, label };
+      }
+
+      function openLightbox(item) {
+        const { src, type, label } = getItemData(item);
+        if (!src) return;
+
+        // Reset previous content
+        lightboxImg.removeAttribute("src");
+        lightboxPdf.src = "about:blank";
+        lightbox.classList.remove("pdf-mode");
+
+        if (type === "pdf") {
+          // PDF mode — show the iframe, hide the <img>
+          lightbox.classList.add("pdf-mode");
+          lightboxPdf.src = src;
+          const filename = src.split("/").pop();
+          lightboxCaption.textContent = filename || label;
+        } else {
+          // Image mode — sized to the image's natural dimensions (capped by CSS)
+          lightboxImg.src = src;
+          lightboxImg.alt = label;
+          lightboxCaption.textContent = label;
+        }
+
+        lightbox.classList.add("open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.classList.add("lightbox-open");
+        lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("lightbox-open");
+
+        // Clear content after the fade-out so nothing flashes on next open
+        setTimeout(() => {
+          if (!lightbox.classList.contains("open")) {
+            lightboxImg.removeAttribute("src");
+            lightboxImg.alt = "";
+            lightboxPdf.src = "about:blank";
+            lightbox.classList.remove("pdf-mode");
+          }
+        }, 320);
+      }
+
+      galleryItems.forEach((item) => {
+        // Click / tap to open
+        item.addEventListener("click", () => openLightbox(item));
+
+        // Keyboard support (Enter / Space)
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            openLightbox(item);
+          }
+        });
+      });
+
+      // Close with the X button
+      lightboxClose.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+
+      // Close by clicking / tapping the dark backdrop (not the media itself)
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      // Close with the Escape key
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) {
+          closeLightbox();
+        }
+      });
+
     });
   </script>
 
